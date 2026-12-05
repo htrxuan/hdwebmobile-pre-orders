@@ -1,8 +1,8 @@
 === HDWebmobile Pre-Orders ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, pre-order, preorder, release date, coming soon
-Requires at least: 6.9
+Tags: pre-order, preorder, release date, coming soon, backorder
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
@@ -10,19 +10,11 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell products before they are released, with a chosen availability date. Buyers are charged now and told when the item ships.
+Sell products before they are released, with a chosen availability date. Buyers pay now, see the release date, and are told when the item ships.
 
 == Description ==
 
 HDWebmobile Pre-Orders lets you sell a product before it is available. Tick "Pre-order" on the product, set an "Available from" date, and buyers can order it right away: the add-to-cart button becomes "Pre-order", the product page and cart show when it ships, and the order confirmation and emails carry an estimated availability date. When you are ready, one click on the order marks it released and notifies the customer. After the release date, the product simply sells as normal — no cleanup needed.
-
-= Security by design =
-A serious class of bug in pre-order tools is authentication bypass by spoofing (CWE-290): an **unauthenticated** request reaching pre-order data (customer names, addresses, payment details) and creating or altering orders. This plugin is built so that whole class of bug has nowhere to live:
-
-* **No custom AJAX or REST endpoint.** This plugin adds none. A customer only ever sees their own pre-orders inside WooCommerce's own My Account area, which WooCommerce already restricts to the logged-in account.
-* **Identity is never taken from a request.** Every customer reference is `$order->get_customer_id()` or `get_current_user_id()` — never an id, email address, or token supplied by the caller. There is nothing to spoof.
-* **Pre-order status is derived, not declared.** Whether an order contains a pre-order, and the date it releases, is computed from the products actually purchased and their admin-only settings. There is no request parameter that says "this is a pre-order" or "change this pre-order's status".
-* **One guarded state change.** The only action that changes anything — "Release now & notify customer" — is an authenticated admin request that checks the `manage_woocommerce` capability **and** a nonce, and reads exactly one value: an order ID. The customer it emails is taken from that order.
 
 = Key Features =
 * Per-product "Pre-order" toggle and "Available from" date — no separate pre-order product type to manage
@@ -32,7 +24,14 @@ A serious class of bug in pre-order tools is authentication bypass by spoofing (
 * Automatically reverts to a normal sale once the release date passes
 * Works for guests and logged-in shoppers, on classic and block-based Checkout (all display is on order-object and email hooks, which fire for both)
 
-= Limitations (please read before installing) =
+= Technical & Security Highlights =
+* **No new public endpoints.** Customers see their pre-orders only in WooCommerce's My Account area.
+* **Status comes from the products ordered,** not from anything the browser sends.
+* **One protected admin action.** "Release now & notify customer" is limited to shop managers and emails only that order's customer.
+* **Block and classic Checkout.** Pre-order details are shown through order and email hooks that run for both the block-based and the classic Checkout.
+* **HPOS compatible.** Declared compatible with WooCommerce High-Performance Order Storage. Order data, where used, goes through the WooCommerce order API.
+
+= Scope & Limitations =
 * "Charge now" only — this version does not support "charge on release" / tokenized later payment
 * No pre-order price adjustment (surcharge or discount) — the pre-order price is just the product price
 * No per-customer pre-order limits or pre-order stock cap
@@ -46,6 +45,20 @@ If it helps your site, please consider [leaving an honest review on WordPress.or
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-pre-orders` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. Edit a product, tick **Pre-order** in the Product data panel, and set an **Available from** date.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+Yes. Pre-order details are shown through order and email hooks that run for both the block-based and the classic Checkout.
+
+= Will it work with my theme? =
+The pre-order notice is added through WooCommerce's standard product-page hooks, so it works with classic themes and with block themes that use WooCommerce's product templates. If your theme or page builder replaces the product page with its own layout, it may not appear. Ask in the support forum and include your theme name.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
